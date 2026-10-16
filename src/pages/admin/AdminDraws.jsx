@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import { getCurrencySymbol, useSiteSettingsVersion } from "../../lib/siteSettingsStore";
 import DatePicker, { formatDateLabel } from "../../components/DatePicker";
+import { matchTiers, winLabel } from "../../lib/drawMatch";
 
 const emptyTier = () => ({ label: "", prize: "", numbers: "" });
 
@@ -164,21 +165,24 @@ export default function AdminDraws() {
     load();
   }
 
-  // Tags every ticket of this draw whose number matches a winning number
-  // with which tier it won (e.g. "First prize · 6,000,000"). Runs one
-  // update per tier rather than per number, since a tier can have many
-  // numbers but they all share the same tag.
+  // Tags every ticket of this draw that wins any tier with what it won
+  // (e.g. "Last 2 digits · MMK2,000"). Front 3 / Last 3 / Last 2 tiers are
+  // matched on part of the number, so this checks each ticket in code
+  // (drawMatch.js) instead of an exact-number database filter.
   async function markWinners(draw) {
-    const tiers = draw.tiers || [];
-    for (const tier of tiers) {
-      const numbers = tier.numbers || [];
-      if (numbers.length === 0) continue;
-      // Only tickets entered for THIS draw can win it.
+    // Only tickets entered for THIS draw can win it.
+    const { data: tickets, error: loadError } = await supabase
+      .from("tickets")
+      .select("id, number")
+      .eq("draw_id", draw.id);
+    if (loadError) throw loadError;
+    for (const ticket of tickets || []) {
+      const won = matchTiers(ticket.number, draw);
+      if (won.length === 0) continue;
       const { error: tagError } = await supabase
         .from("tickets")
-        .update({ win: `${tier.label} · ${currency}${tier.prize}` })
-        .eq("draw_id", draw.id)
-        .in("number", numbers);
+        .update({ win: winLabel(won, currency) })
+        .eq("id", ticket.id);
       if (tagError) throw tagError;
     }
   }

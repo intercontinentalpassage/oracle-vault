@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { getCurrencySymbol, useSiteSettingsVersion } from "../lib/siteSettingsStore";
+import { matchTiers } from "../lib/drawMatch";
 
 function TicketIcon() {
   return (
@@ -14,14 +15,6 @@ function TicketIcon() {
       <path d="M14 6v12" stroke="currentColor" strokeWidth="1.8" strokeDasharray="2.5 2.5" />
     </svg>
   );
-}
-
-function matchWinner(number, draw) {
-  const tiers = draw?.tiers || [];
-  for (const tier of tiers) {
-    if ((tier.numbers || []).includes(number)) return tier;
-  }
-  return null;
 }
 
 const DIGIT_COUNT = 6;
@@ -81,8 +74,8 @@ export default function WinnerChecker() {
         setResult(null);
         return;
       }
-      const tier = matchWinner(clean, draw);
-      setResult(tier ? { tier, drawLabel: draw.label } : false);
+      const tiers = matchTiers(clean, draw);
+      setResult(tiers.length ? { tiers, drawLabel: draw.label } : false);
     } catch (e) {
       setError(e.message || String(e));
     } finally {
@@ -143,9 +136,12 @@ export default function WinnerChecker() {
               {result && result !== false && (
                 <div style={{ marginTop: 14, padding: 12, borderRadius: 10, background: "#E6F4EF" }}>
                   <p style={{ margin: 0, fontWeight: 700, color: "#0B5C4A" }}>You won!</p>
-                  <p style={{ margin: "4px 0 0", fontSize: 13, color: "#0B5C4A" }}>
-                    {result.tier.label} · {currency}{result.tier.prize} — {result.drawLabel}
-                  </p>
+                  {result.tiers.map((tier) => (
+                    <p key={tier.label} style={{ margin: "4px 0 0", fontSize: 13, color: "#0B5C4A" }}>
+                      {tier.label} · {currency}{tier.prize}
+                    </p>
+                  ))}
+                  <p style={{ margin: "4px 0 0", fontSize: 12, color: "#5A6560" }}>{result.drawLabel}</p>
                 </div>
               )}
 
