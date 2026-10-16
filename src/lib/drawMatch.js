@@ -26,8 +26,19 @@ export function matchTiers(number, draw) {
   return (draw?.tiers || []).filter((tier) => tierMatches(number, tier));
 }
 
-// The text stored in tickets.win, e.g. "Last 2 digits · MMK2,000".
+// Lottery prizes are always paid in Thai baht, whatever currency the store
+// itself is set to in Admin > Settings, so prizes never use that setting.
+export const PRIZE_CURRENCY = "THB";
+
+// "2,000" -> "2,000 THB". Strips a THB / baht / ฿ the admin may already have
+// typed, so it never shows twice.
+export function formatPrize(prize) {
+  const amount = String(prize ?? "").replace(/THB|บาท|baht|฿/gi, "").trim();
+  return amount ? `${amount} ${PRIZE_CURRENCY}` : "";
+}
+
+// The text stored in tickets.win, e.g. "Last 2 digits · 2,000 THB".
 // Several wins are joined with " + ".
-export function winLabel(tiers, currency) {
-  return tiers.map((t) => `${t.label} · ${currency}${t.prize}`).join(" + ");
+export function winLabel(tiers) {
+  return tiers.map((t) => `${t.label} · ${formatPrize(t.prize)}`).join(" + ");
 }

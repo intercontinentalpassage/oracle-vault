@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
-import { getCurrencySymbol, useSiteSettingsVersion } from "../../lib/siteSettingsStore";
+import { useSiteSettingsVersion } from "../../lib/siteSettingsStore";
 import DatePicker, { formatDateLabel } from "../../components/DatePicker";
 import { matchTiers, winLabel } from "../../lib/drawMatch";
 
@@ -8,7 +8,6 @@ const emptyTier = () => ({ label: "", prize: "", numbers: "" });
 
 export default function AdminDraws() {
   useSiteSettingsVersion();
-  const currency = getCurrencySymbol();
   const [draws, setDraws] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -181,7 +180,7 @@ export default function AdminDraws() {
       if (won.length === 0) continue;
       const { error: tagError } = await supabase
         .from("tickets")
-        .update({ win: winLabel(won, currency) })
+        .update({ win: winLabel(won) })
         .eq("id", ticket.id);
       if (tagError) throw tagError;
     }
@@ -357,7 +356,7 @@ export default function AdminDraws() {
               />
             </label>
             <label>
-              Prize
+              Prize (THB)
               <input
                 className="ov-input"
                 value={tier.prize}

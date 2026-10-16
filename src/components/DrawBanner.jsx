@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { t } from "../lib/i18n";
 import { getSiteSetting, useSiteSettingsVersion } from "../lib/siteSettingsStore";
+import { formatPrize } from "../lib/drawMatch";
 
 const EXPAND_THRESHOLD = 10;
 
@@ -41,7 +42,7 @@ export default function DrawBanner({ lang, draw }) {
       <div className="ov-draw-top">
         <div>
           <div className="ov-draw-label">
-            {t(lang, "winningNumbersFull", { label: draw.label, prize: first ? first.prize : "—" })}
+            {t(lang, "winningNumbersFull", { label: draw.label, prize: first ? formatPrize(first.prize) : "—" })}
           </div>
           {firstNumbers && (
             <div className="ov-draw-numbers">
@@ -71,7 +72,7 @@ export default function DrawBanner({ lang, draw }) {
                 return (
                   <div className="ov-draw-tier" key={i}>
                     <div className="ov-draw-tier-label">
-                      {tier.label || tier.name} · {tier.prize}
+                      {tier.label || tier.name} · {formatPrize(tier.prize)}
                       {many && <span style={{ opacity: 0.7 }}> · {numbers.length} numbers</span>}
                     </div>
                     {numbers.length > 0 && (

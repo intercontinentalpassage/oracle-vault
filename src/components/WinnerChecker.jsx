@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabaseClient";
-import { getCurrencySymbol, useSiteSettingsVersion } from "../lib/siteSettingsStore";
-import { matchTiers } from "../lib/drawMatch";
+import { useSiteSettingsVersion } from "../lib/siteSettingsStore";
+import { formatPrize, matchTiers } from "../lib/drawMatch";
 
 function TicketIcon() {
   return (
@@ -27,7 +27,6 @@ export default function WinnerChecker() {
   const [error, setError] = useState("");
   const [result, setResult] = useState(undefined); // undefined = not checked yet, null = no draw, {} = win, false = no win
   useSiteSettingsVersion();
-  const currency = getCurrencySymbol();
 
   function updateDigit(i, value) {
     const clean = value.replace(/\D/g, "").slice(-1);
@@ -138,7 +137,7 @@ export default function WinnerChecker() {
                   <p style={{ margin: 0, fontWeight: 700, color: "#0B5C4A" }}>You won!</p>
                   {result.tiers.map((tier) => (
                     <p key={tier.label} style={{ margin: "4px 0 0", fontSize: 13, color: "#0B5C4A" }}>
-                      {tier.label} · {currency}{tier.prize}
+                      {tier.label} · {formatPrize(tier.prize)}
                     </p>
                   ))}
                   <p style={{ margin: "4px 0 0", fontSize: 12, color: "#5A6560" }}>{result.drawLabel}</p>
