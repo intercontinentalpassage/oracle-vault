@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
+import { bangkokToday } from "../../lib/salesCutoff";
 import { getCurrencySymbol, useSiteSettingsVersion } from "../../lib/siteSettingsStore";
 
 export default function AgentSales() {
@@ -31,7 +32,7 @@ export default function AgentSales() {
       // Hide sales of tickets whose draw date has passed (same rule as the
       // storefront and Admin > Tickets). Tickets with no draw never expire.
       // Totals, the chart and the table all read from this filtered list.
-      const today = new Date().toISOString().slice(0, 10);
+      const today = bangkokToday();
       const currentSales = (salesRes.data || []).filter((s) => {
         const drawDate = s.tickets?.draws?.draw_date;
         return !(drawDate && drawDate < today);

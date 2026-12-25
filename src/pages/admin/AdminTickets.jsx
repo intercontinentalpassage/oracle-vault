@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
+import { bangkokToday, isSalesClosed } from "../../lib/salesCutoff";
 import { getCurrencySymbol, useSiteSettingsVersion } from "../../lib/siteSettingsStore";
 import Dropdown from "../../components/Dropdown";
 import DatePicker, { formatDateLabel } from "../../components/DatePicker";
@@ -39,11 +40,8 @@ export default function AdminTickets() {
   const [splitModal, setSplitModal] = useState(null); // { ticket, priceA, groupA, priceB, groupB }
   const [splitting, setSplitting] = useState(false);
 
-  // Local (Bangkok) date, not UTC, so "today" flips at local midnight.
-  const today = (() => {
-    const n = new Date();
-    return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
-  })();
+  // Bangkok date, not UTC, so "today" flips at Bangkok midnight.
+  const today = bangkokToday();
 
   async function load() {
     setLoading(true);
@@ -343,11 +341,11 @@ export default function AdminTickets() {
     load();
   }
 
-  const upcomingDraws = draws.filter((d) => d.draw_date >= today).sort((a, b) => (a.draw_date < b.draw_date ? -1 : 1));
+  const upcomingDraws = draws.filter((d) => !isSalesClosed(d.draw_date)).sort((a, b) => (a.draw_date < b.draw_date ? -1 : 1));
   const drawDateById = {};
   draws.forEach((d) => (drawDateById[d.id] = d.draw_date));
   function isExpired(tk) {
-    return !!(tk.draw_id && drawDateById[tk.draw_id] && drawDateById[tk.draw_id] < today);
+    return isSalesClosed(drawDateById[tk.draw_id]);
   }
 
   const filtered =

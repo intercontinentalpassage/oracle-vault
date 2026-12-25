@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { toPng } from "html-to-image";
 import { supabase } from "../../lib/supabaseClient";
+import { bangkokToday } from "../../lib/salesCutoff";
 import { getCurrencySymbol, getSiteSetting, useSiteSettingsVersion } from "../../lib/siteSettingsStore";
 import Dropdown from "../../components/Dropdown";
 import BrandBadge from "../../components/BrandBadge";
@@ -39,7 +40,7 @@ export default function AdminCustomers() {
       .order("sold_at", { ascending: false });
     // Hide tickets whose draw date has passed (same rule as the storefront
     // and the Archived filter). Tickets with no draw never expire.
-    const today = new Date().toISOString().slice(0, 10);
+    const today = bangkokToday();
     const isExpired = (s) => {
       const drawDate = s.tickets?.draws?.draw_date;
       return !!(drawDate && drawDate < today);

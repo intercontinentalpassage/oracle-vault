@@ -18,6 +18,7 @@ import { matchesDigits } from "../lib/ticketMatch";
 import { useLiveTickets } from "../lib/useLiveTickets";
 import { useCartGuard } from "../lib/useCartGuard";
 import { visibleOnly } from "../lib/ticketVisibility";
+import { isSalesClosed, useSalesClosedThrough } from "../lib/salesCutoff";
 import CartSoldNotice from "../components/CartSoldNotice";
 
 export default function AgentShop() {
@@ -36,6 +37,7 @@ export default function AgentShop() {
   const [cartOpen, setCartOpen] = useState(false);
   const { cart } = useCart();
   const cartGuard = useCartGuard();
+  const closedThrough = useSalesClosedThrough();
   const mountedRef = useRef(true);
   const loadSeqRef = useRef(0);
 
@@ -108,15 +110,14 @@ export default function AgentShop() {
   // Next draw + expired-draw hiding, worked out from the loaded data so live
   // updates keep them correct too (same rules as the main storefront).
   const { tickets, nextDraw } = useMemo(() => {
-    const today = new Date().toISOString().slice(0, 10);
     const referencedDrawIds = new Set(
       allTickets.filter((tk) => tk.status === "available" && tk.draw_id).map((tk) => tk.draw_id)
     );
     const upcoming = draws
-      .filter((d) => referencedDrawIds.has(d.id) && d.draw_date >= today)
+      .filter((d) => referencedDrawIds.has(d.id) && !isSalesClosed(d.draw_date, closedThrough))
       .sort((a, b) => (a.draw_date < b.draw_date ? -1 : 1));
-    return { tickets: visibleOnly(allTickets, draws), nextDraw: upcoming[0] || null };
-  }, [allTickets, draws]);
+    return { tickets: visibleOnly(allTickets, draws, closedThrough), nextDraw: upcoming[0] || null };
+  }, [allTickets, draws, closedThrough]);
 
   useLiveTickets({
     channelName: `agent-shop-tickets-${slug}`,

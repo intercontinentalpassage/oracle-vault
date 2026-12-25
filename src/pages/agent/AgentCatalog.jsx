@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { toPng } from "html-to-image";
 import { supabase } from "../../lib/supabaseClient";
+import { isSalesClosed } from "../../lib/salesCutoff";
 import { getCurrencySymbol, getSiteSetting, useSiteSettingsVersion } from "../../lib/siteSettingsStore";
 import BrandBadge from "../../components/BrandBadge";
 
@@ -131,14 +132,10 @@ export default function AgentCatalog() {
       supabase.from("agents").select("name, currency_symbol").eq("id", agentId).single(),
     ]);
     if (ticketsRes.error) setError(ticketsRes.error.message);
-    // Hide tickets whose draw date has passed (same rule as the storefront
+    // Hide tickets once sales for their draw have closed (same rule as the storefront
     // and Admin > Tickets). Tickets with no draw never expire.
-    const today = new Date().toISOString().slice(0, 10);
     const allTickets = ticketsRes.data || [];
-    const currentTickets = allTickets.filter((tk) => {
-      const drawDate = tk.draws?.draw_date;
-      return !(drawDate && drawDate < today);
-    });
+    const currentTickets = allTickets.filter((tk) => !isSalesClosed(tk.draws?.draw_date));
     setHiddenCount(allTickets.length - currentTickets.length);
     setTickets(currentTickets);
     setGroups(groupsRes.data || []);

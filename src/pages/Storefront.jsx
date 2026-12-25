@@ -19,6 +19,7 @@ import { useLiveTickets } from "../lib/useLiveTickets";
 import { useCartGuard } from "../lib/useCartGuard";
 import CartSoldNotice from "../components/CartSoldNotice";
 import { visibleOnly } from "../lib/ticketVisibility";
+import { isSalesClosed, useSalesClosedThrough } from "../lib/salesCutoff";
 
 export default function Storefront() {
   const [lang, setLang] = useLang();
@@ -35,6 +36,7 @@ export default function Storefront() {
   const [showAvailablePhoto, setShowAvailablePhoto] = useState(false);
   const { cart } = useCart();
   const cartGuard = useCartGuard();
+  const closedThrough = useSalesClosedThrough();
   const mountedRef = useRef(true);
   const loadSeqRef = useRef(0);
 
@@ -92,19 +94,18 @@ export default function Storefront() {
   // "Next draw" reads from whichever draw the currently-available tickets
   // were entered under (set in Admin when adding tickets), not from
   // published results — those are for a draw that already happened.
-  // Tickets tied to a draw whose date has already passed are treated as
-  // expired and hidden from the storefront entirely. Both are worked out
+  // Tickets are hidden from the storefront entirely once sales for their
+  // draw close (14:30 Bangkok time on the draw date). Both are worked out
   // here from the loaded data, so live updates keep them correct too.
   const { tickets, nextDraw } = useMemo(() => {
-    const today = new Date().toISOString().slice(0, 10);
     const referencedDrawIds = new Set(
       allTickets.filter((tk) => tk.status === "available" && tk.draw_id).map((tk) => tk.draw_id)
     );
     const upcoming = draws
-      .filter((d) => referencedDrawIds.has(d.id) && d.draw_date >= today)
+      .filter((d) => referencedDrawIds.has(d.id) && !isSalesClosed(d.draw_date, closedThrough))
       .sort((a, b) => (a.draw_date < b.draw_date ? -1 : 1));
-    return { tickets: visibleOnly(allTickets, draws), nextDraw: upcoming[0] || null };
-  }, [allTickets, draws]);
+    return { tickets: visibleOnly(allTickets, draws, closedThrough), nextDraw: upcoming[0] || null };
+  }, [allTickets, draws, closedThrough]);
 
   useLiveTickets({
     channelName: "storefront-tickets",

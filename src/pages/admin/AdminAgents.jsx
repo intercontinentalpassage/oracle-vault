@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { toPng } from "html-to-image";
 import { supabase } from "../../lib/supabaseClient";
+import { bangkokToday } from "../../lib/salesCutoff";
 import { getCurrencySymbol, getSiteSetting, useSiteSettingsVersion } from "../../lib/siteSettingsStore";
 import BrandBadge from "../../components/BrandBadge";
 
@@ -53,7 +54,7 @@ export default function AdminAgents() {
     // Hide tickets (and their sales) whose draw date has passed - same rule as
     // the storefront, Admin > Tickets and the agent's own pages. Tickets with
     // no draw never expire. Nothing is deleted.
-    const today = new Date().toISOString().slice(0, 10);
+    const today = bangkokToday();
     const isPast = (drawDate) => !!(drawDate && drawDate < today);
     const allSales = salesRes.data || [];
     const allTickets = ticketsRes.data || [];

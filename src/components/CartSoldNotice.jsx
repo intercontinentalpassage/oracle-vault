@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { t } from "../lib/i18n";
 
-// Small notice shown when numbers in the cart were sold to someone else and
+// Small notice shown when numbers in the cart are no longer available and were
 // removed. Hides itself after a few seconds, or with the close button.
 export default function CartSoldNotice({ lang, numbers, onDismiss }) {
   useEffect(() => {
